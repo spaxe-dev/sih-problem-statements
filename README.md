@@ -57,8 +57,6 @@ ps-scraper/
     └── ai_documents.jsonl
 ```
 
-The `.venv/` directory may also exist locally for the Python environment. Cache and log files are not source data and are excluded from normal version control. This workspace does not currently contain `data/2023`, `data/2024`, `data/2025`, `docs/sources.md`, or a `LICENSE` file.
-
 ## Dataset
 
 The current generated dataset contains **SIH 2026** records collected from the public SIH problem statements page. The scraper has traversed the page's client-side pagination and generated 226 records in the current run. Counts may change when the official page changes.
