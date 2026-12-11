@@ -1,0 +1,46 @@
+name: GitLab Mirror
+
+on:
+  push:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 2 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gitlab-mirror
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+
+    steps:
+      - name: Checkout all Git history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch every branch and tag
+        run: |
+          set -euo pipefail
+          git fetch --prune --tags origin '+refs/heads/*:refs/remotes/origin/*'
+
+      - name: Push to GitLab
+        env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+        run: |
+          set -euo pipefail
+          set +x
+          git remote add gitlab \
+            "https://oauth2:${GITLAB_TOKEN}@gitlab.com/aaditahire25/sih-problem-statements.git"
+
+          # One-way mirror GitHub -> GitLab. Branches are never force-pushed, so
+          # divergence on the GitLab side fails loudly instead of being destroyed.
+          git push --prune gitlab 'refs/remotes/origin/*:refs/heads/*'
+
+          # Tags: GitHub is authoritative. Existing identical tags are a no-op.
+          git push --prune gitlab 'refs/tags/*:refs/tags/*'
